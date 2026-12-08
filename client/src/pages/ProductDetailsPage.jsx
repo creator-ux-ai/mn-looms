@@ -1,0 +1,409 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Images,
+  MessageSquare,
+  Minus,
+  Plus,
+  ShoppingBag,
+  X,
+  Zap,
+} from 'lucide-react';
+import LoadingSpinner from '../components/LoadingSpinner';
+import { useCart } from '../context/CartContext';
+import { apiRequest } from '../utils/api';
+import { formatCurrency } from '../utils/formatCurrency';
+
+export default function ProductDetailsPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+
+  const [product, setProduct] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  useEffect(() => {
+    async function loadProduct() {
+      setLoading(true);
+      setError('');
+      try {
+        const data = await apiRequest(`/api/products/${id}`);
+        setProduct(data.product);
+        setActiveImageIndex(0);
+        setQuantity(data.product?.minOrderQty || 1);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProduct();
+  }, [id]);
+
+  if (loading) return <LoadingSpinner label="Loading saree details..." />;
+
+  if (error || !product) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <h2 className="font-serif text-3xl font-bold text-loom-navy">Product Not Found</h2>
+        <p className="mt-2 text-sm text-slate-600">{error || 'This product may have been removed.'}</p>
+        <Link
+          to="/shop"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-loom-navy px-6 py-3 text-sm font-semibold text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Shop
+        </Link>
+      </div>
+    );
+  }
+
+  const allImages = [product.image, ...(product.galleryImages || [])].filter(Boolean);
+  const activeImage = allImages[activeImageIndex] || product.image;
+  const inStock = product.stock > 0;
+  const minQty = product.minOrderQty || 1;
+
+  function handlePrevImage() {
+    setActiveImageIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
+  }
+
+  function handleNextImage() {
+    setActiveImageIndex((prev) => (prev === allImages.length - 1 ? 0 : prev + 1));
+  }
+
+  function handleAddToCart() {
+    if (!inStock) return;
+    addToCart(product, quantity);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 2000);
+  }
+
+  function handleBuyNow() {
+    if (!inStock) return;
+    navigate('/checkout', {
+      state: {
+        buyNowItem: {
+          productId: product._id,
+          name: product.name,
+          price: product.price,
+          unit: product.unit || 'For 1 saree',
+          image: product.image,
+          stock: product.stock,
+          quantity,
+        },
+      },
+    });
+  }
+
+  const specs = [
+    { label: 'Saree Length', value: product.width },
+    { label: 'Composition', value: product.composition },
+    { label: 'Minimum Order', value: `${minQty}` },
+    { label: 'Available Stock', value: inStock ? `${product.stock} available` : 'Out of stock' },
+  ].filter((item) => item.value);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <Link
+        to="/shop"
+        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-loom-navy"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Saree Catalog
+      </Link>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        {/* Multi-View Image Showcase */}
+        <div className="space-y-4">
+          {/* Complete Saree Display Box (object-contain so full saree is visible) */}
+          <div className="relative flex aspect-[3/4] max-h-[540px] w-full items-center justify-center overflow-hidden rounded-3xl border border-loom-stone bg-white p-3 shadow-sm">
+            <img
+              src={activeImage}
+              alt={`${product.name} - View ${activeImageIndex + 1}`}
+              className="h-full w-full object-contain transition duration-300"
+            />
+
+            {allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  aria-label="Previous view"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-loom-stone bg-white/90 p-2 text-loom-navy shadow-sm transition hover:bg-loom-navy hover:text-white"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  aria-label="Next view"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-loom-stone bg-white/90 p-2 text-loom-navy shadow-sm transition hover:bg-loom-navy hover:text-white"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+
+                <span className="absolute bottom-3 left-3 rounded-full bg-loom-navy/85 px-3 py-1 text-xs font-semibold text-white">
+                  View {activeImageIndex + 1} of {allImages.length}
+                </span>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setGalleryModalOpen(true)}
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-loom-stone bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-loom-navy shadow-sm transition hover:border-loom-copper hover:text-loom-copper"
+            >
+              <Expand className="h-3.5 w-3.5" />
+              {allImages.length > 1 ? `View More (${allImages.length})` : 'Full View'}
+            </button>
+          </div>
+
+          {/* Small Thumbnails + View More Button */}
+          {allImages.length > 1 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Saree Views ({allImages.length})
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setGalleryModalOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-loom-copper hover:underline"
+                >
+                  <Images className="h-3.5 w-3.5" />
+                  View All Photos
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                {allImages.map((imgSrc, idx) => (
+                  <button
+                    key={`${imgSrc}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    onMouseEnter={() => setActiveImageIndex(idx)}
+                    className={`h-20 w-16 overflow-hidden rounded-xl border-2 bg-white p-1 transition ${
+                      activeImageIndex === idx
+                        ? 'border-loom-copper ring-2 ring-loom-copper/25'
+                        : 'border-loom-stone opacity-80 hover:border-loom-navy hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      className="h-full w-full object-contain"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Product Info */}
+        <div className="flex flex-col justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-loom-sand px-3 py-1 text-xs font-semibold text-loom-navy">
+                {product.category}
+              </span>
+              {inStock ? (
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  In Stock ({product.stock} available)
+                </span>
+              ) : (
+                <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                  Currently Out of Stock
+                </span>
+              )}
+            </div>
+
+            <h1 className="mt-4 font-serif text-3xl font-bold text-loom-navy sm:text-4xl">
+              {product.name}
+            </h1>
+
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-loom-copper">
+                {formatCurrency(product.price)}
+              </span>
+              <span className="text-sm font-medium text-slate-500">
+                {product.unit || 'For 1 saree'}
+              </span>
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+              {product.description}
+            </p>
+
+            {/* Specifications Grid */}
+            <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-loom-stone bg-white p-5">
+              {specs.map((spec) => (
+                <div key={spec.label}>
+                  <p className="text-xs font-medium text-slate-500">{spec.label}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-loom-navy">{spec.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Quantity & Actions */}
+          <div className="mt-8 space-y-4 border-t border-loom-stone pt-6">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-semibold text-loom-navy">Quantity:</span>
+              <div className="inline-flex items-center rounded-full border border-loom-stone bg-white">
+                <button
+                  type="button"
+                  disabled={!inStock || quantity <= minQty}
+                  onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
+                  className="p-2.5 text-slate-600 hover:text-loom-navy disabled:opacity-40"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <input
+                  type="number"
+                  min={minQty}
+                  max={product.stock}
+                  value={quantity}
+                  onChange={(e) => {
+                    const val = Math.max(minQty, Math.min(product.stock, Number(e.target.value) || minQty));
+                    setQuantity(val);
+                  }}
+                  className="w-16 bg-transparent text-center text-sm font-bold text-loom-navy outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={!inStock || quantity >= product.stock}
+                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                  className="p-2.5 text-slate-600 hover:text-loom-navy disabled:opacity-40"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+              <span className="text-sm font-semibold text-slate-600">
+                Total: {formatCurrency(product.price * quantity)}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                disabled={!inStock}
+                onClick={handleBuyNow}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-loom-copper px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-loom-copper-dark disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                <Zap className="h-4 w-4" />
+                Buy Now
+              </button>
+
+              <button
+                type="button"
+                disabled={!inStock}
+                onClick={handleAddToCart}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-loom-navy px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-loom-navy-light disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                Add to Cart
+              </button>
+            </div>
+
+            {addedFeedback && (
+              <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+                <span className="flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Added to your shopping cart.
+                </span>
+                <Link to="/cart" className="font-bold underline">
+                  View Cart
+                </Link>
+              </div>
+            )}
+
+            <div className="pt-1">
+              <Link
+                to={`/contact?subject=${encodeURIComponent(`Bulk Enquiry: ${product.name}`)}`}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-loom-copper hover:underline"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Need wholesale bundle pricing? Send a quick enquiry
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Screen Lightbox Gallery Modal */}
+      {galleryModalOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 p-4">
+          <button
+            type="button"
+            onClick={() => setGalleryModalOpen(false)}
+            className="absolute right-5 top-5 rounded-full bg-white p-2.5 text-slate-800 shadow-lg hover:text-red-600"
+            aria-label="Close gallery"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <div className="relative flex max-h-[75vh] w-full max-w-3xl items-center justify-center">
+            <img
+              src={activeImage}
+              alt={`${product.name} large view ${activeImageIndex + 1}`}
+              className="max-h-[75vh] w-auto rounded-2xl bg-white object-contain p-2"
+            />
+
+            {allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  className="absolute left-2 rounded-full bg-white/90 p-2.5 text-loom-navy shadow-md hover:bg-white"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  className="absolute right-2 rounded-full bg-white/90 p-2.5 text-loom-navy shadow-md hover:bg-white"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {allImages.length > 1 && (
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              {allImages.map((imgSrc, idx) => (
+                <button
+                  key={`modal-thumb-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIndex(idx)}
+                  className={`h-16 w-14 overflow-hidden rounded-lg border-2 bg-white p-0.5 transition ${
+                    activeImageIndex === idx
+                      ? 'border-loom-copper'
+                      : 'border-transparent opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={imgSrc}
+                    alt={`Modal thumbnail ${idx + 1}`}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -12,7 +12,13 @@ export default function AdminSetupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [status, setStatus] = useState({ loading: true, dbConnected: false, adminExists: false });
+  const [status, setStatus] = useState({
+    loading: true,
+    serverReachable: true,
+    dbConnected: false,
+    adminExists: false,
+    reason: '',
+  });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,9 +26,21 @@ export default function AdminSetupPage() {
     async function check() {
       try {
         const data = await apiRequest('/api/admin/auth/setup-status');
-        setStatus({ loading: false, dbConnected: data.dbConnected, adminExists: data.adminExists });
-      } catch {
-        setStatus({ loading: false, dbConnected: false, adminExists: false });
+        setStatus({
+          loading: false,
+          serverReachable: true,
+          dbConnected: Boolean(data.dbConnected),
+          adminExists: Boolean(data.adminExists),
+          reason: data.reason || '',
+        });
+      } catch (err) {
+        setStatus({
+          loading: false,
+          serverReachable: false,
+          dbConnected: false,
+          adminExists: false,
+          reason: err.message || 'Cannot reach backend API server.',
+        });
       }
     }
     check();
@@ -74,10 +92,27 @@ export default function AdminSetupPage() {
             </div>
           </div>
 
-          {!status.loading && !status.dbConnected ? (
+          {!status.loading && !status.serverReachable ? (
+            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
+              <p className="font-bold">Backend API Not Reachable</p>
+              <p className="mt-1">
+                Set <code>VITE_API_URL</code> to your deployed backend URL in your frontend hosting
+                settings and redeploy.
+              </p>
+            </div>
+          ) : !status.loading && !status.dbConnected ? (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-              Please configure your <code>MONGODB_URI</code> and <code>JWT_SECRET</code> in{' '}
-              <code>server/.env</code> and restart the server before creating an admin account.
+              <p className="font-bold">MongoDB Not Connected Yet</p>
+              <p className="mt-1">
+                Configure <code>MONGODB_URI</code> and <code>JWT_SECRET</code> in your hosting
+                Environment Variables (or <code>server/.env</code>) and allow <code>0.0.0.0/0</code>{' '}
+                in MongoDB Atlas Network Access.
+              </p>
+              {status.reason && (
+                <p className="mt-1.5 rounded bg-amber-100/80 px-2 py-1 font-mono text-[11px]">
+                  Details: {status.reason}
+                </p>
+              )}
             </div>
           ) : !status.loading && status.adminExists ? (
             <div className="mt-6 space-y-4">

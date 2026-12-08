@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ImagePlus, Pencil, Plus, Trash2, UploadCloud, X } from 'lucide-react';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import { apiRequest } from '../../utils/api';
+import { apiRequest, resolveImageUrl } from '../../utils/api';
 import { formatCurrency } from '../../utils/formatCurrency';
 
 const SAREE_CATEGORIES = [
@@ -268,7 +268,7 @@ export default function AdminProductsPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <img
-                            src={product.image}
+                            src={resolveImageUrl(product.image)}
                             alt={product.name}
                             className="h-16 w-14 rounded-lg border border-slate-200 bg-loom-ivory object-contain p-0.5"
                           />
@@ -468,7 +468,7 @@ export default function AdminProductsPage() {
                 <div className="mt-3 flex flex-wrap items-center gap-4">
                   {mainPreview && (
                     <img
-                      src={mainPreview}
+                      src={resolveImageUrl(mainPreview)}
                       alt="Main saree preview"
                       className="h-24 w-20 rounded-xl border border-slate-300 bg-white object-contain p-1"
                     />
@@ -520,7 +520,7 @@ export default function AdminProductsPage() {
                       <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-loom-ivory">
                         {extraPreviews[idx] ? (
                           <img
-                            src={extraPreviews[idx]}
+                            src={resolveImageUrl(extraPreviews[idx])}
                             alt={`Extra view ${idx + 1}`}
                             className="h-full w-full object-contain"
                           />

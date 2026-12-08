@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { resolveImageUrl } from '../utils/api';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function CartPage() {
@@ -44,7 +45,7 @@ export default function CartPage() {
             >
               <div className="flex items-center gap-4">
                 <img
-                  src={item.image}
+                  src={resolveImageUrl(item.image)}
                   alt={item.name}
                   className="h-20 w-24 rounded-xl object-cover bg-loom-sand"
                 />

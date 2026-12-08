@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Eye, Phone, X, XCircle } from 'lucide-react';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import { apiRequest } from '../../utils/api';
+import { apiRequest, resolveImageUrl } from '../../utils/api';
 import { formatCurrency } from '../../utils/formatCurrency';
 
 const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Dispatched', 'Delivered', 'Cancelled'];
@@ -254,7 +254,7 @@ export default function AdminOrdersPage() {
               <X className="h-5 w-5" />
             </button>
             <img
-              src={previewScreenshot}
+              src={resolveImageUrl(previewScreenshot)}
               alt="Customer PhonePe payment screenshot"
               className="max-h-[80vh] w-full rounded-xl object-contain"
             />

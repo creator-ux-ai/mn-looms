@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
-const { isDatabaseConnected } = require('../config/db');
+const { isDatabaseConnected, getDbError } = require('../config/db');
 const { protectAdmin } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -20,7 +20,11 @@ router.get('/setup-status', async (req, res) => {
   try {
     const dbConnected = isDatabaseConnected();
     if (!dbConnected) {
-      return res.json({ dbConnected: false, adminExists: false });
+      return res.json({
+        dbConnected: false,
+        adminExists: false,
+        reason: getDbError() || 'Database not connected.',
+      });
     }
     const count = await Admin.countDocuments();
     return res.json({ dbConnected: true, adminExists: count > 0 });

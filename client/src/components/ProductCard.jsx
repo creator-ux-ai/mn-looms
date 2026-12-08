@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Images, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { resolveImageUrl } from '../utils/api';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function ProductCard({ product }) {
@@ -28,7 +29,7 @@ export default function ProductCard({ product }) {
         className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-loom-ivory p-2"
       >
         <img
-          src={product.image}
+          src={resolveImageUrl(product.image)}
           alt={product.name}
           className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
         />

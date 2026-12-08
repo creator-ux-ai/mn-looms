@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useCart } from '../context/CartContext';
-import { apiRequest } from '../utils/api';
+import { apiRequest, resolveImageUrl } from '../utils/api';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function ProductDetailsPage() {
@@ -128,7 +128,7 @@ export default function ProductDetailsPage() {
           {/* Complete Saree Display Box (object-contain so full saree is visible) */}
           <div className="relative flex aspect-[3/4] max-h-[540px] w-full items-center justify-center overflow-hidden rounded-3xl border border-loom-stone bg-white p-3 shadow-sm">
             <img
-              src={activeImage}
+              src={resolveImageUrl(activeImage)}
               alt={`${product.name} - View ${activeImageIndex + 1}`}
               className="h-full w-full object-contain transition duration-300"
             />
@@ -199,7 +199,7 @@ export default function ProductDetailsPage() {
                     }`}
                   >
                     <img
-                      src={imgSrc}
+                      src={resolveImageUrl(imgSrc)}
                       alt={`${product.name} thumbnail ${idx + 1}`}
                       className="h-full w-full object-contain"
                     />
@@ -355,7 +355,7 @@ export default function ProductDetailsPage() {
 
           <div className="relative flex max-h-[75vh] w-full max-w-3xl items-center justify-center">
             <img
-              src={activeImage}
+              src={resolveImageUrl(activeImage)}
               alt={`${product.name} large view ${activeImageIndex + 1}`}
               className="max-h-[75vh] w-auto rounded-2xl bg-white object-contain p-2"
             />
@@ -394,7 +394,7 @@ export default function ProductDetailsPage() {
                   }`}
                 >
                   <img
-                    src={imgSrc}
+                    src={resolveImageUrl(imgSrc)}
                     alt={`Modal thumbnail ${idx + 1}`}
                     className="h-full w-full object-contain"
                   />

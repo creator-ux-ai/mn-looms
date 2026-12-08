@@ -1,15 +1,16 @@
 const dns = require('node:dns');
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+if (process.platform === 'win32') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
-
-
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const { connectDB, isDatabaseConnected } = require('./config/db');
+const { connectDB, isDatabaseConnected, getDbError } = require('./config/db');
 const { seedIfEmpty } = require('./scripts/seedSampleData');
 
 const adminAuthRoutes = require('./routes/adminAuthRoutes');
@@ -36,6 +37,7 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     brand: 'MN Looms',
     databaseConnected: isDatabaseConnected(),
+    dbError: isDatabaseConnected() ? '' : getDbError(),
   });
 });
 
@@ -46,6 +48,18 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/enquiries', enquiryRoutes);
+
+// Serve built React frontend in single-server production deployments (e.g. Render/Railway)
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+if (fs.existsSync(path.join(clientDistPath, 'index.html'))) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    return res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 // Global error handler (including multer file upload errors)
 app.use((err, req, res, next) => {

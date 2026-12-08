@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Banknote, CheckCircle2, Lock, MapPin, Pencil, Phone, QrCode, UploadCloud, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { apiRequest } from '../utils/api';
+import { apiRequest, resolveImageUrl } from '../utils/api';
 import { formatCurrency } from '../utils/formatCurrency';
 
 const CUSTOMER_DETAILS_KEY = 'mn_looms_customer_details';
@@ -473,7 +473,7 @@ export default function CheckoutPage() {
               <div key={item.productId} className="flex items-center justify-between gap-3 py-3">
                 <div className="flex items-center gap-3">
                   <img
-                    src={item.image}
+                    src={resolveImageUrl(item.image)}
                     alt={item.name}
                     className="h-12 w-12 rounded-lg object-cover bg-loom-sand"
                   />

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#16213E"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" stroke="#C9A24D" stroke-opacity="0.35" stroke-width="8"/>
+  <!-- Stylized warp & weft loom emblem -->
+  <path d="M112 164H400M112 256H400M112 348H400" stroke="#C9A24D" stroke-width="28" stroke-linecap="round"/>
+  <path d="M176 108V404M336 108V404" stroke="#B85D3B" stroke-width="34" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="22" fill="#FAF8F5"/>
+</svg>

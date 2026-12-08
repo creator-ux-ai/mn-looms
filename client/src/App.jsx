@@ -1,9 +1,12 @@
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import InstallAppBanner from './components/InstallAppBanner';
 import ProtectedAdminRoute from './components/ProtectedAdminRoute';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { InstallProvider } from './context/InstallContext';
 
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
@@ -13,6 +16,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminSetupPage from './pages/admin/AdminSetupPage';
@@ -31,55 +35,61 @@ function CustomerLayout() {
         <Outlet />
       </main>
       <Footer />
+      <InstallAppBanner />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <BrowserRouter
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
-          <Routes>
-            {/* Customer Storefront */}
-            <Route element={<CustomerLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<ShopPage />} />
-              <Route path="/product/:id" element={<ProductDetailsPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-            </Route>
-
-            {/* Admin Authentication */}
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/admin/setup" element={<AdminSetupPage />} />
-
-            {/* Protected Admin Dashboard */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedAdminRoute>
-                  <AdminLayout />
-                </ProtectedAdminRoute>
-              }
+    <LanguageProvider>
+      <InstallProvider>
+        <AuthProvider>
+          <CartProvider>
+            <BrowserRouter
+              future={{
+                v7_startTransition: true,
+                v7_relativeSplatPath: true,
+              }}
             >
-              <Route index element={<AdminDashboardPage />} />
-              <Route path="products" element={<AdminProductsPage />} />
-              <Route path="categories" element={<AdminCategoriesPage />} />
-              <Route path="orders" element={<AdminOrdersPage />} />
-              <Route path="enquiries" element={<AdminEnquiriesPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </CartProvider>
-    </AuthProvider>
+              <Routes>
+                {/* Customer Storefront */}
+                <Route element={<CustomerLayout />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/shop" element={<ShopPage />} />
+                  <Route path="/product/:id" element={<ProductDetailsPage />} />
+                  <Route path="/cart" element={<CartPage />} />
+                  <Route path="/checkout" element={<CheckoutPage />} />
+                  <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/contact" element={<ContactPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
+
+                {/* Admin Authentication */}
+                <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route path="/admin/setup" element={<AdminSetupPage />} />
+
+                {/* Protected Admin Dashboard */}
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedAdminRoute>
+                      <AdminLayout />
+                    </ProtectedAdminRoute>
+                  }
+                >
+                  <Route index element={<AdminDashboardPage />} />
+                  <Route path="products" element={<AdminProductsPage />} />
+                  <Route path="categories" element={<AdminCategoriesPage />} />
+                  <Route path="orders" element={<AdminOrdersPage />} />
+                  <Route path="enquiries" element={<AdminEnquiriesPage />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </CartProvider>
+        </AuthProvider>
+      </InstallProvider>
+    </LanguageProvider>
   );
 }

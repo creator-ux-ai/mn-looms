@@ -1,0 +1,20 @@
+{
+  "name": "MN Looms — ಪವರ್‌ಲೂಮ್ ಸೀರೆಗಳು",
+  "short_name": "MN Looms",
+  "description": "MN Looms ಪವರ್‌ಲೂಮ್ ಸೀರೆಗಳು — ಶುದ್ಧ ಹತ್ತಿ, ಪಾಲಿಯೆಸ್ಟರ್ ಮತ್ತು ಪಾಲಿಕಾಟನ್ ಸೀರೆಗಳು ಮಿಲ್ ದರದಲ್ಲಿ.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#16213E",
+  "background_color": "#FAF8F5",
+  "lang": "kn",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

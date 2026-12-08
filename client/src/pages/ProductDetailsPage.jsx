@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Expand,
   Images,
+  MessageCircle,
   MessageSquare,
   Minus,
   Plus,
@@ -16,13 +17,18 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 import { apiRequest, resolveImageUrl } from '../utils/api';
 import { formatCurrency } from '../utils/formatCurrency';
+
+const BUY_NOW_STORAGE_KEY = 'mn_looms_buy_now';
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { t, localizeCategory, localizeUnit, localizeSpecValue, localizeProductField } =
+    useLanguage();
 
   const [product, setProduct] = useState(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -50,19 +56,19 @@ export default function ProductDetailsPage() {
     loadProduct();
   }, [id]);
 
-  if (loading) return <LoadingSpinner label="Loading saree details..." />;
+  if (loading) return <LoadingSpinner label={t.product.loading} />;
 
   if (error || !product) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h2 className="font-serif text-3xl font-bold text-loom-navy">Product Not Found</h2>
-        <p className="mt-2 text-sm text-slate-600">{error || 'This product may have been removed.'}</p>
+        <h2 className="font-serif text-3xl font-bold text-loom-navy">{t.product.notFoundTitle}</h2>
+        <p className="mt-2 text-sm text-slate-600">{error || t.product.notFoundDesc}</p>
         <Link
           to="/shop"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-loom-navy px-6 py-3 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Shop
+          {t.product.backToShop}
         </Link>
       </div>
     );
@@ -72,6 +78,11 @@ export default function ProductDetailsPage() {
   const activeImage = allImages[activeImageIndex] || product.image;
   const inStock = product.stock > 0;
   const minQty = product.minOrderQty || 1;
+
+  const localizedTitle = localizeProductField(product, 'name');
+  const localizedDesc = localizeProductField(product, 'description');
+  const localizedCat = localizeCategory(product.category, '');
+  const localizedUnit = localizeUnit(product.unit || 'For 1 saree');
 
   function handlePrevImage() {
     setActiveImageIndex((prev) => (prev === 0 ? allImages.length - 1 : prev - 1));
@@ -90,26 +101,36 @@ export default function ProductDetailsPage() {
 
   function handleBuyNow() {
     if (!inStock) return;
-    navigate('/checkout', {
-      state: {
-        buyNowItem: {
-          productId: product._id,
-          name: product.name,
-          price: product.price,
-          unit: product.unit || 'For 1 saree',
-          image: product.image,
-          stock: product.stock,
-          quantity,
-        },
-      },
-    });
+    const buyNowItem = {
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      unit: product.unit || 'For 1 saree',
+      image: product.image,
+      stock: product.stock,
+      quantity,
+    };
+    try {
+      sessionStorage.setItem(BUY_NOW_STORAGE_KEY, JSON.stringify(buyNowItem));
+    } catch {
+      // Ignore storage error
+    }
+    navigate('/checkout?mode=buynow', { state: { buyNowItem } });
   }
 
+  const whatsappText = t.product.whatsappMsg
+    .replace('{name}', localizedTitle)
+    .replace('{price}', formatCurrency(product.price));
+  const whatsappUrl = `https://wa.me/919743380815?text=${encodeURIComponent(whatsappText)}`;
+
   const specs = [
-    { label: 'Saree Length', value: product.width },
-    { label: 'Composition', value: product.composition },
-    { label: 'Minimum Order', value: `${minQty}` },
-    { label: 'Available Stock', value: inStock ? `${product.stock} available` : 'Out of stock' },
+    { label: t.product.specLength, value: localizeSpecValue(product.width) },
+    { label: t.product.specComposition, value: localizeSpecValue(product.composition) },
+    { label: t.product.specMinOrder, value: `${minQty}` },
+    {
+      label: t.product.specStock,
+      value: inStock ? `${product.stock} ${t.product.availableCount}` : t.card.outOfStock,
+    },
   ].filter((item) => item.value);
 
   return (
@@ -119,17 +140,16 @@ export default function ProductDetailsPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-loom-navy"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Saree Catalog
+        {t.product.backToShop}
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-2">
         {/* Multi-View Image Showcase */}
         <div className="space-y-4">
-          {/* Complete Saree Display Box (object-contain so full saree is visible) */}
           <div className="relative flex aspect-[3/4] max-h-[540px] w-full items-center justify-center overflow-hidden rounded-3xl border border-loom-stone bg-white p-3 shadow-sm">
             <img
               src={resolveImageUrl(activeImage)}
-              alt={`${product.name} - View ${activeImageIndex + 1}`}
+              alt={`${localizedTitle} - ${t.product.viewLabel} ${activeImageIndex + 1}`}
               className="h-full w-full object-contain transition duration-300"
             />
 
@@ -153,7 +173,7 @@ export default function ProductDetailsPage() {
                 </button>
 
                 <span className="absolute bottom-3 left-3 rounded-full bg-loom-navy/85 px-3 py-1 text-xs font-semibold text-white">
-                  View {activeImageIndex + 1} of {allImages.length}
+                  {t.product.viewLabel} {activeImageIndex + 1} {t.product.of} {allImages.length}
                 </span>
               </>
             )}
@@ -164,16 +184,17 @@ export default function ProductDetailsPage() {
               className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-loom-stone bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-loom-navy shadow-sm transition hover:border-loom-copper hover:text-loom-copper"
             >
               <Expand className="h-3.5 w-3.5" />
-              {allImages.length > 1 ? `View More (${allImages.length})` : 'Full View'}
+              {allImages.length > 1
+                ? `${t.product.viewMore} (${allImages.length})`
+                : t.product.fullView}
             </button>
           </div>
 
-          {/* Small Thumbnails + View More Button */}
           {allImages.length > 1 && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Saree Views ({allImages.length})
+                  {t.product.viewsCount} ({allImages.length})
                 </p>
                 <button
                   type="button"
@@ -181,7 +202,7 @@ export default function ProductDetailsPage() {
                   className="inline-flex items-center gap-1 text-xs font-semibold text-loom-copper hover:underline"
                 >
                   <Images className="h-3.5 w-3.5" />
-                  View All Photos
+                  {t.product.viewAllPhotos}
                 </button>
               </div>
 
@@ -200,7 +221,7 @@ export default function ProductDetailsPage() {
                   >
                     <img
                       src={resolveImageUrl(imgSrc)}
-                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      alt={`${localizedTitle} ${idx + 1}`}
                       className="h-full w-full object-contain"
                     />
                   </button>
@@ -215,38 +236,36 @@ export default function ProductDetailsPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-loom-sand px-3 py-1 text-xs font-semibold text-loom-navy">
-                {product.category}
+                {localizedCat.name}
               </span>
               {inStock ? (
                 <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  In Stock ({product.stock} available)
+                  {t.product.inStock} ({product.stock} {t.product.availableCount})
                 </span>
               ) : (
                 <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                  Currently Out of Stock
+                  {t.product.outOfStock}
                 </span>
               )}
             </div>
 
             <h1 className="mt-4 font-serif text-3xl font-bold text-loom-navy sm:text-4xl">
-              {product.name}
+              {localizedTitle}
             </h1>
 
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-loom-copper">
                 {formatCurrency(product.price)}
               </span>
-              <span className="text-sm font-medium text-slate-500">
-                {product.unit || 'For 1 saree'}
-              </span>
+              <span className="text-sm font-medium text-slate-500">{localizedUnit}</span>
             </div>
 
             <p className="mt-5 text-sm leading-relaxed text-slate-600 sm:text-base">
-              {product.description}
+              {localizedDesc}
             </p>
 
             {/* Specifications Grid */}
-            <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-loom-stone bg-white p-5">
+            <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-loom-stone bg-white p-5">
               {specs.map((spec) => (
                 <div key={spec.label}>
                   <p className="text-xs font-medium text-slate-500">{spec.label}</p>
@@ -258,14 +277,14 @@ export default function ProductDetailsPage() {
 
           {/* Quantity & Actions */}
           <div className="mt-8 space-y-4 border-t border-loom-stone pt-6">
-            <div className="flex items-center gap-4">
-              <span className="text-sm font-semibold text-loom-navy">Quantity:</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="text-sm font-semibold text-loom-navy">{t.product.qty}</span>
               <div className="inline-flex items-center rounded-full border border-loom-stone bg-white">
                 <button
                   type="button"
                   disabled={!inStock || quantity <= minQty}
                   onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
-                  className="p-2.5 text-slate-600 hover:text-loom-navy disabled:opacity-40"
+                  className="p-3 text-slate-600 hover:text-loom-navy disabled:opacity-40"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -275,7 +294,10 @@ export default function ProductDetailsPage() {
                   max={product.stock}
                   value={quantity}
                   onChange={(e) => {
-                    const val = Math.max(minQty, Math.min(product.stock, Number(e.target.value) || minQty));
+                    const val = Math.max(
+                      minQty,
+                      Math.min(product.stock, Number(e.target.value) || minQty)
+                    );
                     setQuantity(val);
                   }}
                   className="w-16 bg-transparent text-center text-sm font-bold text-loom-navy outline-none"
@@ -284,13 +306,13 @@ export default function ProductDetailsPage() {
                   type="button"
                   disabled={!inStock || quantity >= product.stock}
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="p-2.5 text-slate-600 hover:text-loom-navy disabled:opacity-40"
+                  className="p-3 text-slate-600 hover:text-loom-navy disabled:opacity-40"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
               <span className="text-sm font-semibold text-slate-600">
-                Total: {formatCurrency(product.price * quantity)}
+                {t.product.total} {formatCurrency(product.price * quantity)}
               </span>
             </div>
 
@@ -302,7 +324,7 @@ export default function ProductDetailsPage() {
                 className="flex flex-1 items-center justify-center gap-2 rounded-full bg-loom-copper px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-loom-copper-dark disabled:cursor-not-allowed disabled:bg-slate-300"
               >
                 <Zap className="h-4 w-4" />
-                Buy Now
+                {t.product.buyNow}
               </button>
 
               <button
@@ -312,7 +334,7 @@ export default function ProductDetailsPage() {
                 className="flex flex-1 items-center justify-center gap-2 rounded-full bg-loom-navy px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-loom-navy-light disabled:cursor-not-allowed disabled:bg-slate-300"
               >
                 <ShoppingBag className="h-4 w-4" />
-                Add to Cart
+                {t.product.addToCart}
               </button>
             </div>
 
@@ -320,22 +342,32 @@ export default function ProductDetailsPage() {
               <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
                 <span className="flex items-center gap-2 font-medium">
                   <CheckCircle2 className="h-4 w-4" />
-                  Added to your shopping cart.
+                  {t.product.addedMsg}
                 </span>
                 <Link to="/cart" className="font-bold underline">
-                  View Cart
+                  {t.product.viewCart}
                 </Link>
               </div>
             )}
 
-            <div className="pt-1">
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
               <Link
-                to={`/contact?subject=${encodeURIComponent(`Bulk Enquiry: ${product.name}`)}`}
+                to={`/contact?subject=${encodeURIComponent(localizedTitle)}`}
                 className="inline-flex items-center gap-2 text-xs font-semibold text-loom-copper hover:underline"
               >
-                <MessageSquare className="h-4 w-4" />
-                Need wholesale bundle pricing? Send a quick enquiry
+                <MessageSquare className="h-4 w-4 shrink-0" />
+                {t.product.bulkEnquiryLink}
               </Link>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-600 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-600 hover:text-white"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {t.product.whatsappBtn}
+              </a>
             </div>
           </div>
         </div>
@@ -356,7 +388,7 @@ export default function ProductDetailsPage() {
           <div className="relative flex max-h-[75vh] w-full max-w-3xl items-center justify-center">
             <img
               src={resolveImageUrl(activeImage)}
-              alt={`${product.name} large view ${activeImageIndex + 1}`}
+              alt={`${localizedTitle} ${activeImageIndex + 1}`}
               className="max-h-[75vh] w-auto rounded-2xl bg-white object-contain p-2"
             />
 
@@ -395,7 +427,7 @@ export default function ProductDetailsPage() {
                 >
                   <img
                     src={resolveImageUrl(imgSrc)}
-                    alt={`Modal thumbnail ${idx + 1}`}
+                    alt={`Thumbnail ${idx + 1}`}
                     className="h-full w-full object-contain"
                   />
                 </button>

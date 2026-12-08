@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Download, Globe, Menu, ShoppingBag, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
+import { useInstall } from '../context/InstallContext';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { cartCount } = useCart();
+  const { language, setLanguage, t } = useLanguage();
+  const { isInstalled, triggerInstall } = useInstall();
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
@@ -16,12 +20,12 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-loom-stone bg-loom-ivory/95 backdrop-blur">
       {/* Subtle top strip */}
       <div className="bg-loom-navy px-4 py-1.5 text-center text-xs tracking-wide text-loom-sand">
-        Direct Powerloom Textile Manufacturing • Wholesale & Retail Yardage • Pan-India Dispatch
+        {t.topBanner}
       </div>
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-loom-navy text-loom-gold shadow-sm">
             <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
               <path d="M5 9H27M5 16H27M5 23H27" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -29,39 +33,70 @@ export default function Navbar() {
             </svg>
           </div>
           <div>
-            <span className="font-serif text-2xl font-bold tracking-tight text-loom-navy">
+            <span className="font-serif text-xl font-bold tracking-tight text-loom-navy sm:text-2xl">
               MN Looms
             </span>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-loom-copper">
-              Powerloom Textiles
+            <p className="text-[10px] font-semibold tracking-[0.14em] text-loom-copper">
+              {t.brandSubtitle}
             </p>
           </div>
         </Link>
 
         {/* Desktop Links */}
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-7 md:flex">
           <NavLink to="/" className={navLinkClass} end>
-            Home
+            {t.nav.home}
           </NavLink>
           <NavLink to="/shop" className={navLinkClass}>
-            Shop Fabrics
+            {t.nav.shop}
           </NavLink>
           <NavLink to="/about" className={navLinkClass}>
-            Our Mill
+            {t.nav.about}
           </NavLink>
           <NavLink to="/contact" className={navLinkClass}>
-            Enquiry & Contact
+            {t.nav.contact}
           </NavLink>
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Kannada / English Switcher */}
+          <div
+            role="group"
+            aria-label="Language switcher"
+            className="inline-flex items-center rounded-full border border-loom-stone bg-white p-0.5 text-xs font-semibold shadow-sm"
+          >
+            <Globe className="ml-2 hidden h-3.5 w-3.5 text-slate-400 sm:block" />
+            <button
+              type="button"
+              onClick={() => setLanguage('kn')}
+              className={`rounded-full px-2.5 py-1.5 transition ${
+                language === 'kn'
+                  ? 'bg-loom-navy text-white'
+                  : 'text-slate-600 hover:text-loom-navy'
+              }`}
+            >
+              ಕನ್ನಡ
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`rounded-full px-2.5 py-1.5 transition ${
+                language === 'en'
+                  ? 'bg-loom-navy text-white'
+                  : 'text-slate-600 hover:text-loom-navy'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <Link
             to="/cart"
-            className="relative inline-flex items-center gap-2 rounded-full border border-loom-stone bg-white px-4 py-2 text-sm font-semibold text-loom-navy shadow-sm transition hover:border-loom-navy"
+            className="relative inline-flex items-center gap-1.5 rounded-full border border-loom-stone bg-white px-3.5 py-2 text-sm font-semibold text-loom-navy shadow-sm transition hover:border-loom-navy sm:px-4"
           >
             <ShoppingBag className="h-4 w-4 text-loom-copper" />
-            <span>Cart</span>
+            <span className="hidden sm:inline">{t.nav.cart}</span>
             {cartCount > 0 && (
               <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-loom-copper px-1.5 text-xs font-bold text-white">
                 {cartCount}
@@ -85,17 +120,31 @@ export default function Navbar() {
         <div className="border-t border-loom-stone bg-white px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
             <NavLink to="/" className={navLinkClass} onClick={() => setMobileOpen(false)} end>
-              Home
+              {t.nav.home}
             </NavLink>
             <NavLink to="/shop" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              Shop Fabrics
+              {t.nav.shop}
             </NavLink>
             <NavLink to="/about" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              Our Mill
+              {t.nav.about}
             </NavLink>
             <NavLink to="/contact" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-              Enquiry & Contact
+              {t.nav.contact}
             </NavLink>
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  triggerInstall();
+                }}
+                className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-loom-copper px-4 py-2 text-xs font-semibold text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.nav.installApp}
+              </button>
+            )}
           </div>
         </div>
       )}

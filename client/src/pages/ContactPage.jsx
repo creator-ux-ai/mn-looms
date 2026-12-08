@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { apiRequest } from '../utils/api';
 
 export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const initialSubject = searchParams.get('subject') || '';
+  const { t } = useLanguage();
 
   const [mobile, setMobile] = useState('');
   const [name, setName] = useState('');
@@ -19,17 +21,22 @@ export default function ContactPage() {
     if (initialSubject) setSubject(initialSubject);
   }, [initialSubject]);
 
+  const whatsappText = subject.trim()
+    ? `${t.contact.whatsappDefaultText} (${subject.trim()})`
+    : t.contact.whatsappDefaultText;
+  const whatsappUrl = `https://wa.me/919743380815?text=${encodeURIComponent(whatsappText)}`;
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
 
     const cleanMobile = mobile.replace(/\s+/g, '').trim();
     if (!cleanMobile || cleanMobile.length < 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+      setError(t.contact.errMobile);
       return;
     }
     if (!message.trim()) {
-      setError('Please enter your enquiry message.');
+      setError(t.contact.errMessage);
       return;
     }
 
@@ -40,7 +47,7 @@ export default function ContactPage() {
         body: {
           mobile: cleanMobile,
           name: name.trim(),
-          subject: subject.trim() || 'General Textile Enquiry',
+          subject: subject.trim() || 'Saree Enquiry',
           message: message.trim(),
         },
       });
@@ -50,7 +57,7 @@ export default function ContactPage() {
       setSubject('');
       setMessage('');
     } catch (err) {
-      setError(err.message || 'Could not send enquiry.');
+      setError(err.message || t.contact.errGeneric);
     } finally {
       setSubmitting(false);
     }
@@ -60,52 +67,69 @@ export default function ContactPage() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-loom-copper">
-          Direct Mill Desk
+          {t.contact.tag}
         </p>
-        <h1 className="mt-1 font-serif text-4xl font-bold text-loom-navy">
-          Contact & Textile Enquiry
+        <h1 className="mt-1 font-serif text-3xl font-bold text-loom-navy sm:text-4xl">
+          {t.contact.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          Looking for bulk bales, custom GSM weaving, greige fabric contracts, or sample swatches?
-          Submit your enquiry below without logging in.
-        </p>
+        <p className="mt-2 max-w-2xl text-sm text-slate-600">{t.contact.subtitle}</p>
       </div>
 
       <div className="grid gap-10 lg:grid-cols-3">
         {/* Contact Details */}
         <div className="space-y-4">
           <div className="rounded-2xl border border-loom-stone bg-white p-6 shadow-sm">
-            <h2 className="font-serif text-2xl font-bold text-loom-navy">MN Looms Mill Office</h2>
+            <h2 className="font-serif text-2xl font-bold text-loom-navy">
+              {t.contact.officeTitle}
+            </h2>
             <div className="mt-5 space-y-4 text-sm text-slate-600">
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 text-loom-copper" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-loom-copper" />
                 <div>
-                  <p className="font-semibold text-loom-navy">Manufacturing Unit</p>
-                  <p>Powerloom Textile Industrial Rabkavi</p>
+                  <p className="font-semibold text-loom-navy">{t.contact.unitLabel}</p>
+                  <p>{t.contact.unitValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 text-loom-copper" />
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-loom-copper" />
                 <div>
-                  <p className="font-semibold text-loom-navy">Sales & Dispatch Desk</p>
-                  <p>Leave your mobile number and we will call back promptly.</p>
+                  <p className="font-semibold text-loom-navy">{t.contact.deskLabel}</p>
+                  <a
+                    href="tel:+919743380815"
+                    className="font-semibold text-loom-copper hover:underline"
+                  >
+                    +91 9743380815
+                  </a>
+                  <p className="mt-0.5 text-xs">{t.contact.deskValue}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 text-loom-copper" />
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-loom-copper" />
                 <div>
-                  <p className="font-semibold text-loom-navy">Email</p>
-                  <p>vinaymanmi.ai@gmail.com</p>
+                  <p className="font-semibold text-loom-navy">{t.contact.emailLabel}</p>
+                  <a href="mailto:vinaymanmi.ai@gmail.com" className="hover:underline">
+                    vinaymanmi.ai@gmail.com
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-5 w-5 text-loom-copper" />
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-loom-copper" />
                 <div>
-                  <p className="font-semibold text-loom-navy">Mill Hours</p>
-                  <p>24X7</p>
+                  <p className="font-semibold text-loom-navy">{t.contact.hoursLabel}</p>
+                  <p>{t.contact.hoursValue}</p>
                 </div>
               </div>
             </div>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-4 w-4" />
+              {t.contact.whatsappBtn}
+            </a>
           </div>
         </div>
 
@@ -117,54 +141,50 @@ export default function ContactPage() {
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <h2 className="mt-4 font-serif text-3xl font-bold text-loom-navy">
-                Enquiry Submitted Successfully
+                {t.contact.successTitle}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-                Thank you for reaching out to MN Looms. Our textile team will contact you on{' '}
-                <strong>{submittedInfo.enquiry.mobile}</strong>.
+                {t.contact.successDesc.replace('{mobile}', submittedInfo.enquiry.mobile)}
               </p>
-              {submittedInfo.previewMode && (
-                <p className="mx-auto mt-3 max-w-md rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
-                  Preview Mode: Connect MongoDB Atlas in <code>server/.env</code> so enquiries save
-                  permanently in your Admin Dashboard.
-                </p>
-              )}
               <button
                 type="button"
                 onClick={() => setSubmittedInfo(null)}
                 className="mt-6 rounded-full bg-loom-navy px-6 py-2.5 text-sm font-semibold text-white"
               >
-                Send Another Enquiry
+                {t.contact.sendAnotherBtn}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <h2 className="font-serif text-2xl font-bold text-loom-navy">Send an Enquiry</h2>
+              <h2 className="font-serif text-2xl font-bold text-loom-navy">
+                {t.contact.formTitle}
+              </h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Mobile Number <span className="text-red-600">*</span>
+                    {t.contact.mobileLabel} <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="tel"
                     required
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value)}
-                    placeholder="e.g. 9876543210"
+                    placeholder={t.contact.mobilePlaceholder}
                     className="mt-1.5 w-full rounded-xl border border-loom-stone bg-loom-ivory px-4 py-2.5 text-sm outline-none focus:border-loom-copper"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Your Name <span className="font-normal text-slate-400">(Optional)</span>
+                    {t.contact.nameLabel}{' '}
+                    <span className="font-normal text-slate-400">{t.contact.optional}</span>
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Name or company name"
+                    placeholder={t.contact.namePlaceholder}
                     className="mt-1.5 w-full rounded-xl border border-loom-stone bg-loom-ivory px-4 py-2.5 text-sm outline-none focus:border-loom-copper"
                   />
                 </div>
@@ -172,27 +192,27 @@ export default function ContactPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Product or Enquiry Subject
+                  {t.contact.subjectLabel}
                 </label>
                 <input
                   type="text"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Bulk order for 40s Cotton Poplin or Custom GSM"
+                  placeholder={t.contact.subjectPlaceholder}
                   className="mt-1.5 w-full rounded-xl border border-loom-stone bg-loom-ivory px-4 py-2.5 text-sm outline-none focus:border-loom-copper"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Message <span className="text-red-600">*</span>
+                  {t.contact.messageLabel} <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   rows="4"
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us the fabric type, required meters/rolls, GSM, or delivery city..."
+                  placeholder={t.contact.messagePlaceholder}
                   className="mt-1.5 w-full rounded-xl border border-loom-stone bg-loom-ivory px-4 py-2.5 text-sm outline-none focus:border-loom-copper"
                 />
               </div>
@@ -209,7 +229,7 @@ export default function ContactPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-loom-copper px-7 py-3 text-sm font-semibold text-white transition hover:bg-loom-copper-dark disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
-                {submitting ? 'Sending...' : 'Submit Enquiry'}
+                {submitting ? t.contact.sendingBtn : t.contact.submitBtn}
               </button>
             </form>
           )}

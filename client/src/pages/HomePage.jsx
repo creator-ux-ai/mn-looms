@@ -67,24 +67,30 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-7 sm:gap-6">
+            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-7 sm:gap-6">
               <div>
-                <p className="font-serif text-2xl font-bold text-loom-gold sm:text-3xl">
+                <p className="font-serif text-lg font-bold text-loom-gold sm:text-3xl">
                   {t.home.stat1Num}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">{t.home.stat1Label}</p>
+                <p className="mt-1 text-[11px] leading-snug text-slate-300 sm:text-xs">
+                  {t.home.stat1Label}
+                </p>
               </div>
               <div>
-                <p className="font-serif text-2xl font-bold text-loom-gold sm:text-3xl">
+                <p className="font-serif text-lg font-bold text-loom-gold sm:text-3xl">
                   {t.home.stat2Num}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">{t.home.stat2Label}</p>
+                <p className="mt-1 text-[11px] leading-snug text-slate-300 sm:text-xs">
+                  {t.home.stat2Label}
+                </p>
               </div>
               <div>
-                <p className="font-serif text-2xl font-bold text-loom-gold sm:text-3xl">
+                <p className="font-serif text-lg font-bold text-loom-gold sm:text-3xl">
                   {t.home.stat3Num}
                 </p>
-                <p className="mt-1 text-xs text-slate-300">{t.home.stat3Label}</p>
+                <p className="mt-1 text-[11px] leading-snug text-slate-300 sm:text-xs">
+                  {t.home.stat3Label}
+                </p>
               </div>
             </div>
           </div>

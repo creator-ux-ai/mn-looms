@@ -184,6 +184,8 @@ export const translations = {
       placingOrderBtn: 'ಆರ್ಡರ್ ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...',
       errMobile: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.',
       errName: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+      errScreenshot:
+        'ದಯವಿಟ್ಟು PhonePe ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ (ಅಥವಾ ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ ಆಯ್ಕೆಮಾಡಿ).',
       errGeneric: 'ಆರ್ಡರ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     },
     confirmation: {
@@ -488,6 +490,8 @@ export const translations = {
       placingOrderBtn: 'Placing Order...',
       errMobile: 'Please enter a valid 10-digit mobile number so we can confirm your order.',
       errName: 'Please enter your name.',
+      errScreenshot:
+        'Please upload your PhonePe payment screenshot to place the order (or select Cash on Delivery).',
       errGeneric: 'Could not place order. Please try again.',
     },
     confirmation: {

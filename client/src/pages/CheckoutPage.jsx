@@ -131,6 +131,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (paymentMethod === 'PHONEPE_QR' && !screenshotFile) {
+      setError(t.checkout.errScreenshot);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const formData = new FormData();
@@ -442,12 +447,12 @@ export default function CheckoutPage() {
                 {/* Screenshot Upload */}
                 <div className="mt-5 border-t border-purple-200 pt-5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    {t.checkout.uploadLabel}
+                    {t.checkout.uploadLabel} <span className="text-red-600">*</span>
                   </label>
                   <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-purple-400 bg-white px-4 py-3 text-sm font-medium text-purple-800 transition hover:bg-purple-50">
-                      <UploadCloud className="h-5 w-5" />
-                      <span>
+                    <label className="inline-flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl border border-dashed border-purple-400 bg-white px-4 py-3 text-sm font-medium text-purple-800 transition hover:bg-purple-50">
+                      <UploadCloud className="h-5 w-5 shrink-0" />
+                      <span className="truncate">
                         {screenshotFile ? screenshotFile.name : t.checkout.chooseScreenshot}
                       </span>
                       <input

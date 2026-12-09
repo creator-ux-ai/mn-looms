@@ -35,6 +35,12 @@ router.post('/', uploadPaymentScreenshot.single('paymentScreenshot'), async (req
       return res.status(400).json({ message: 'Please select a valid payment method (PhonePe QR or Cash on Delivery).' });
     }
 
+    if (paymentMethod === 'PHONEPE_QR' && !req.file) {
+      return res.status(400).json({
+        message: 'Please upload your PhonePe payment screenshot to place a PhonePe QR order.',
+      });
+    }
+
     let parsedItems = [];
     try {
       parsedItems = typeof items === 'string' ? JSON.parse(items) : items;
